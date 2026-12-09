@@ -8,14 +8,19 @@
 
 *Machine Learning Approach for Predicting Hydropower Generation Deficits during El Niño Years*
 
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://github.com/Garvitkanani/HydroPulse/actions/workflows/tests.yml/badge.svg)](https://github.com/Garvitkanani/HydroPulse/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-SVR--RBF-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![Plotly](https://img.shields.io/badge/Plotly-Charts-3F4F75?logo=plotly&logoColor=white)](https://plotly.com/)
-[![Tests](https://img.shields.io/badge/tests-14%20passing-2EA44F)](05_Code/tests/test_pipeline.py)
 
 **Project Based Learning (Minor Project Lab-1) · Department of Artificial Intelligence and Data Science**<br>
 **K J Somaiya Institute of Technology, Mumbai · Academic Year 2026-27**
+
+[📄 Report](03_Report/HydroPulse-Report.pdf) · [📝 Paper](06_Research_Paper/HydroPulse-IEEE-Paper.pdf) · [🖼️ Poster](07_Poster/HydroPulse-SVR_Poster.pdf) · [📊 Slides](04_PPT/HydroPulse-SVR_Presentation.pptx) · [🚀 Run it](#-getting-started)
+
+<img src="docs/dashboard_demo.gif" alt="HydroPulse-SVR dashboard demo" width="90%">
 
 </div>
 
@@ -47,9 +52,12 @@
 - [Results](#-results)
 - [Dashboard](#-dashboard)
 - [Getting Started](#-getting-started)
+- [Deploy Online](#-deploy-online)
 - [Tech Stack](#-tech-stack)
 - [Data Sources](#-data-sources)
 - [Limitations](#-limitations)
+- [Citation](#-citation)
+- [License](#-license)
 - [Acknowledgements](#-acknowledgements)
 
 ---
@@ -105,6 +113,10 @@ HydroPulse/
 │   └── MODEL_CARD.md         Model card
 ├── 06_Research_Paper/        IEEE-format research paper
 ├── 07_Poster/                Project poster
+├── docs/                     Dashboard screenshots and demo GIF
+├── .github/workflows/        Automated tests on every push (GitHub Actions)
+├── CITATION.cff              Citation metadata
+├── LICENSE                   MIT licence
 └── README.md
 ```
 
@@ -179,7 +191,26 @@ The **HydroPulse-SVR KRS Basin Risk Console** is built with Streamlit:
 | 🔮 Deficit Prediction | Next-month deficit forecast with 80% / 90% prediction ranges |
 | ⚠️ Risk Analysis | Year-wise risk levels with CSV download |
 
-It also includes light and dark themes and a built-in AI assistant.
+It also includes light and dark themes and a built-in assistant that answers questions from the project's data.
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/01_overview_light.png" alt="Overview"><br><b>Overview</b></td>
+<td align="center"><img src="docs/screenshots/02_enso_analysis.png" alt="ENSO Analysis"><br><b>ENSO Analysis</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/03_reservoir_rainfall.png" alt="Reservoir and Rainfall"><br><b>Reservoir &amp; Rainfall</b></td>
+<td align="center"><img src="docs/screenshots/04_model_performance.png" alt="Model Performance"><br><b>Model Performance</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/05_deficit_prediction.png" alt="Deficit Prediction"><br><b>Deficit Prediction</b></td>
+<td align="center"><img src="docs/screenshots/06_risk_analysis.png" alt="Risk Analysis"><br><b>Risk Analysis</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/07_overview_dark.png" alt="Dark theme"><br><b>Dark Theme</b></td>
+<td align="center"><img src="docs/screenshots/08_ai_assistant_dark.png" alt="Built-in assistant"><br><b>Built-in Assistant</b></td>
+</tr>
+</table>
 
 ---
 
@@ -208,6 +239,17 @@ python -m unittest discover -s tests   # run the 14 unit tests
 ```
 
 On Windows you can run all steps at once with `powershell -ExecutionPolicy Bypass -File .\run_all.ps1`.
+
+---
+
+## 🌐 Deploy Online
+
+The dashboard can be hosted for free on **Streamlit Community Cloud**:
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with your GitHub account.
+2. Click **Create app**, then choose to deploy a public app from GitHub.
+3. Set repository `Garvitkanani/HydroPulse`, branch `main`, main file path `05_Code/dashboard.py`.
+4. Click **Deploy**. Dependencies are installed from `05_Code/requirements.txt`.
 
 ---
 
@@ -242,6 +284,28 @@ Details and licences: [05_Code/data/SOURCES.md](05_Code/data/SOURCES.md)
 - Inflow deficit is a **surrogate** for hydropower risk. No generation (MWh) data was available.
 - The dataset is small (116 months, 35 test months), so all confidence intervals are wide.
 - This is an academic decision-support and teaching project, **not an operational forecasting system**.
+
+---
+
+## 📖 Citation
+
+If you use this work, please cite it. GitHub also shows a **Cite this repository** button from [CITATION.cff](CITATION.cff).
+
+```bibtex
+@software{hydropulse_svr_2026,
+  author  = {Joshi, Kinjal and Kanani, Garvit and Vitmal, Raj},
+  title   = {HydroPulse-SVR: El Ni{\~n}o-Based KRS Reservoir Inflow Deficit Prediction Using Support Vector Regression},
+  year    = {2026},
+  version = {1.3.0},
+  url     = {https://github.com/Garvitkanani/HydroPulse}
+}
+```
+
+---
+
+## 📜 License
+
+The code is released under the [MIT License](LICENSE). Input datasets keep their original licences ([details](05_Code/data/SOURCES.md)).
 
 ---
 
