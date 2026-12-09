@@ -1,0 +1,11 @@
+# Exact versions of the packages this project imports, as installed in the project's .venv
+# (read with importlib.metadata because that venv has no pip). Python 3.13.16.
+# Use requirements.txt for a normal install; use this file to reproduce the checked environment:
+#   pip install -r requirements-lock.txt
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.9.1
+scipy==1.18.1
+streamlit==1.68.0
+plotly==7.2.0
+joblib==1.6.0

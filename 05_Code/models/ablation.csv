@@ -1,0 +1,5 @@
+model,RMSE,MAE,R2,MBE,within_10pct,within_20pct
+SVR-RBF  (with ENSO),49.56,37.68,0.329,-2.05,0.171,0.286
+SVR-RBF  (no ENSO),49.38,37.69,0.334,1.45,0.114,0.314
+Linear (with ENSO),47.77,38.03,0.376,-1.13,0.143,0.286
+Linear (no ENSO),48.23,37.34,0.364,-0.79,0.143,0.257

@@ -1,0 +1,8 @@
+{
+  "level_80_half_width": 49.597357281570396,
+  "level_90_half_width": 56.63593980570022,
+  "n_calibration": 24,
+  "calibration": "rolling-origin 2016-2017 out-of-sample residuals",
+  "test_coverage_80": 0.7714285714285715,
+  "test_coverage_90": 0.8285714285714286
+}
