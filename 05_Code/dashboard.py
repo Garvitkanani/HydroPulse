@@ -116,9 +116,9 @@ _RISK_SEVERE = _CRIMSON
 # ENSO phase colours (shared by every chart that shows phases)
 ENSO_PHASE_COLORS = {
     "Strong El Niño":   "#f0524a" if is_dark else "#c0392b",
-    "Moderate El Niño": "#f59a82" if is_dark else "#e8604c",
+    "Weak–Moderate El Niño": "#f59a82" if is_dark else "#e8604c",
     "Neutral":          "#f0b45d" if is_dark else "#c7882a",
-    "Moderate La Niña": "#7cc0f5" if is_dark else "#4c9be8",
+    "Weak–Moderate La Niña": "#7cc0f5" if is_dark else "#4c9be8",
     "Strong La Niña":   "#3b86d6" if is_dark else "#1a5276",
 }
 _BLUE_LINK   = "#58a6ff"   if is_dark else "#1a5276"
@@ -1119,7 +1119,8 @@ st.markdown(CSS, unsafe_allow_html=True)
 # ============================================================
 
 def oni_to_phase(oni: float) -> str:
-    """Derive standardized 5-tier ENSO intensity label from raw ONI anomaly."""
+    """5-tier ENSO intensity label from ONI. NOAA convention: weak 0.5-0.9, moderate 1.0-1.4,
+    strong >= 1.5 (same for La Nina with negative values); weak and moderate are merged here."""
     if pd.isna(oni):
         return "Neutral"
     try:
@@ -1129,11 +1130,11 @@ def oni_to_phase(oni: float) -> str:
     if val >= 1.5:
         return "Strong El Niño"
     elif val >= 0.5:
-        return "Moderate El Niño"
+        return "Weak–Moderate El Niño"
     elif val <= -1.5:
         return "Strong La Niña"
     elif val <= -0.5:
-        return "Moderate La Niña"
+        return "Weak–Moderate La Niña"
     else:
         return "Neutral"
 
@@ -1537,7 +1538,7 @@ def page_overview(df, pred_df, metrics_df):
             (cols[4], "Storage", f"{stor_val:.1f}%" if not np.isnan(stor_val) else "N/A",
              "% of FRL", _SAFFRON),
             (cols[5], "Current Deficit", f"{def_val:.1f}%" if not np.isnan(def_val) else "N/A",
-             "Inflow deficit this month", _CRIMSON if def_val > 40 else _SAFFRON),
+             "Inflow deficit this month", deficit_risk(def_val)[1] if not np.isnan(def_val) else _TEXT_MUT),
         ]
         for col, lbl, val, sub, color in cards:
             with col:
@@ -1626,8 +1627,8 @@ def page_enso(df):
     fig_oni = go.Figure()
     pos = dff[dff["ONI"] >= 0]
     neg = dff[dff["ONI"] < 0]
-    fig_oni.add_trace(go.Bar(x=pos["date"], y=pos["ONI"], name="El Niño (+)", marker_color=ENSO_PHASE_COLORS["Moderate El Niño"]))
-    fig_oni.add_trace(go.Bar(x=neg["date"], y=neg["ONI"], name="La Niña (−)", marker_color=ENSO_PHASE_COLORS["Moderate La Niña"]))
+    fig_oni.add_trace(go.Bar(x=pos["date"], y=pos["ONI"], name="El Niño (+)", marker_color=ENSO_PHASE_COLORS["Weak–Moderate El Niño"]))
+    fig_oni.add_trace(go.Bar(x=neg["date"], y=neg["ONI"], name="La Niña (−)", marker_color=ENSO_PHASE_COLORS["Weak–Moderate La Niña"]))
     fig_oni.add_hline(y=0.5, line_dash="dot", line_color=_SAFFRON, line_width=1.2,
                       annotation_text="El Niño threshold", annotation_position="top left",
                       annotation_font=dict(size=11, color=_TEXT_SEC), annotation_bgcolor=_BG_CARD)
@@ -2317,7 +2318,14 @@ def page_model_performance(pred_df, metrics_df):
                         label = {"R2": "R²", "within_10pct": "Within ±10 pp", "within_20pct": "Within ±20 pp"}.get(col_name, col_name)
                         try:
                             fv = float(val)
-                            r[label] = f"{fv:.3f}" if abs(fv) < 10 else f"{fv:.2f}"
+                            if col_name.startswith("within_"):
+                                r[label] = f"{fv * 100:.1f}%"   # stored as a fraction; shown as % like the Overview table
+                            elif col_name == "R2":
+                                r[label] = f"{fv:.3f}"
+                            elif col_name == "MBE":
+                                r[label] = f"{fv:+.2f}%"
+                            else:
+                                r[label] = f"{fv:.2f}%"         # RMSE / MAE in percentage points of deficit
                         except (ValueError, TypeError):
                             r[label] = str(val)
                     display_rows.append(r)
@@ -2385,7 +2393,7 @@ SCENARIO_PRESETS = {
         "rainfall_mm": 30.0, "inflow_mcm": 50.0, "inflow_lag1_mcm": 60.0,
         "storage_pct_frl": 35.0, "month": 8, "deficit_pct": 65.0,
     },
-    "Moderate El Niño — Below Normal": {
+    "Weak El Niño — Below Normal": {
         "ONI": 0.9, "SOI": -6.0, "ONI_lag2": 0.7, "ONI_lag3": 0.5,
         "rainfall_mm": 80.0, "inflow_mcm": 150.0, "inflow_lag1_mcm": 170.0,
         "storage_pct_frl": 55.0, "month": 6, "deficit_pct": 35.0,
@@ -2397,7 +2405,7 @@ SCENARIO_PRESETS = {
     },
     "Strong La Niña — Surplus": {
         "ONI": -1.6, "SOI": 12.0, "ONI_lag2": -1.4, "ONI_lag3": -1.1,
-        "rainfall_mm": 320.0, "inflow_mcm": 480.0, "inflow_lag1_mcm": 500.0,
+        "rainfall_mm": 250.0, "inflow_mcm": 480.0, "inflow_lag1_mcm": 500.0,   # 250 mm: inside the observed range (max ~272 mm/month)
         "storage_pct_frl": 90.0, "month": 8, "deficit_pct": -20.0,
     },
     "Post-Monsoon — Moderate Risk": {
@@ -2714,7 +2722,7 @@ def page_risk_analysis(df, pred_df):
         if "deficit_pct" in df.columns and "ONI" in df.columns:
             df3 = df.copy()
             df3["phase"] = df3["ONI"].apply(oni_to_phase)
-            phase_order = ["Strong El Niño", "Moderate El Niño", "Neutral", "Moderate La Niña", "Strong La Niña"]
+            phase_order = ["Strong El Niño", "Weak–Moderate El Niño", "Neutral", "Weak–Moderate La Niña", "Strong La Niña"]
             phase_colors_map = ENSO_PHASE_COLORS
             fig_box = go.Figure()
             for ph in phase_order:
@@ -3170,7 +3178,7 @@ def render_assistant():
                 )
 
         # ── Inflow ──
-        if any(w in q_lower for w in ["inflow", "flow", "mcm"]):
+        if re.search(r"\b(inflow|flow|mcm)\b", q_lower):   # whole words: not "workflow" / "overflow"
             if live_df is not None and not live_df.empty and "inflow_mcm" in live_df.columns:
                 last_row = live_df.iloc[-1]
                 inflow_v = float(last_row["inflow_mcm"])
@@ -3196,9 +3204,14 @@ def render_assistant():
                     f"- Negative SOI values (< -0.5) denote reduced surface pressure in Tahiti relative to Darwin, confirming El Niño circulation."
                 )
 
-        # ── Exact Match in Domain QA ──
+        # ── Domain QA: keyword routes, then match against the question text ──
+        if re.search(r"\b(action|advis\w*|what to do|mitigat\w*)\b", q_lower):
+            return domain_qa["What action is advised during High Risk?"]
+        if "risk factor" in q_lower:
+            return domain_qa["What are key risk factors for KRS basin?"]
         for k, v in domain_qa.items():
-            if k.lower() in q_lower or q_lower in k.lower():
+            # reverse containment only for real fragments: a 1-3 letter query matched every key
+            if k.lower() in q_lower or (len(q_lower) >= 4 and q_lower in k.lower()):
                 return v
 
         # ── Contextual General Fallback ──
